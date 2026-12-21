@@ -5,7 +5,7 @@ import { POST } from "./route";
 
 const { reserve, sendEmail } = vi.hoisted(() => ({ reserve: vi.fn(), sendEmail: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({
-  supabaseAdmin: { rpc: (...args: unknown[]) => ({ single: () => reserve(...args) }) },
+  getSupabaseAdmin: () => ({ rpc: (...args: unknown[]) => ({ single: () => reserve(...args) }) }),
 }));
 vi.mock("@/lib/mail", () => ({ sendEmail }));
 

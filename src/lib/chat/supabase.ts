@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Broadcast, ChatMessage, ChatSession, ChatStore } from "./service";
 
 type MessageRow = { id: number; sender: ChatMessage["sender"]; body: string; created_at: string };
@@ -16,7 +16,7 @@ export const realtimeChannel = (sessionId: string) => `chat:${sessionId}`;
 
 export const supabaseChatStore: ChatStore = {
   async getSession(id) {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await getSupabaseAdmin()
       .from("chat_sessions")
       .select("id, kind, name, tg_chat_id")
       .eq("id", id)
@@ -26,14 +26,14 @@ export const supabaseChatStore: ChatStore = {
   },
 
   async saveSession(s) {
-    const { error } = await supabaseAdmin
+    const { error } = await getSupabaseAdmin()
       .from("chat_sessions")
       .upsert({ id: s.id, kind: s.kind, name: s.name, tg_chat_id: s.tgChatId });
     throwIfError(error);
   },
 
   async addMessage(sessionId, sender, body) {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await getSupabaseAdmin()
       .from("chat_messages")
       .insert({ session_id: sessionId, sender, body })
       .select("id, sender, body, created_at")
@@ -43,7 +43,7 @@ export const supabaseChatStore: ChatStore = {
   },
 
   async listMessages(sessionId, limit) {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await getSupabaseAdmin()
       .from("chat_messages")
       .select("id, sender, body, created_at")
       .eq("session_id", sessionId)
@@ -55,7 +55,7 @@ export const supabaseChatStore: ChatStore = {
   },
 
   async countVisitorMessagesSince(sessionId, since) {
-    const { count, error } = await supabaseAdmin
+    const { count, error } = await getSupabaseAdmin()
       .from("chat_messages")
       .select("id", { count: "exact", head: true })
       .eq("session_id", sessionId)
@@ -66,14 +66,14 @@ export const supabaseChatStore: ChatStore = {
   },
 
   async linkTelegramMessage(tgMessageId, sessionId) {
-    const { error } = await supabaseAdmin
+    const { error } = await getSupabaseAdmin()
       .from("chat_telegram_messages")
       .upsert({ tg_message_id: tgMessageId, session_id: sessionId });
     throwIfError(error);
   },
 
   async sessionForTelegramMessage(tgMessageId) {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await getSupabaseAdmin()
       .from("chat_telegram_messages")
       .select("session_id")
       .eq("tg_message_id", tgMessageId)
@@ -84,11 +84,12 @@ export const supabaseChatStore: ChatStore = {
 };
 
 export const supabaseBroadcast: Broadcast = async (sessionId, message) => {
-  const channel = supabaseAdmin.channel(realtimeChannel(sessionId));
+  const supabase = getSupabaseAdmin();
+  const channel = supabase.channel(realtimeChannel(sessionId));
   try {
     const r = await channel.httpSend("message", message);
     if (!r.success) throw new Error(`Realtime broadcast failed [${r.status}]: ${r.error}`);
   } finally {
-    await supabaseAdmin.removeChannel(channel);
+    await supabase.removeChannel(channel);
   }
 };

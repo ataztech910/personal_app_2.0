@@ -39,6 +39,10 @@ export function LiveChat() {
   useEffect(() => {
     if (!token) return;
     const supabase = createClient();
+    if (!supabase) {
+      setStatus("offline");
+      return;
+    }
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let closed = false;
     (async () => {

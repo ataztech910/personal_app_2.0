@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   type AppTokenRow,
   type CliLoginSessionRow,
@@ -26,7 +26,7 @@ export async function createCliLoginSession(input: {
   ip?: string | null;
   userAgent?: string | null;
 }): Promise<CliLoginSessionRow> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_cli_login_sessions")
     .insert({
       session_id: input.sessionId,
@@ -46,7 +46,7 @@ export async function createCliLoginSession(input: {
 export async function getCliLoginSession(
   sessionId: string,
 ): Promise<CliLoginSessionRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_cli_login_sessions")
     .select("*")
     .eq("session_id", sessionId)
@@ -59,7 +59,7 @@ export async function getCliLoginSession(
 export async function findCliLoginSessionByStateHash(
   stateHash: string,
 ): Promise<CliLoginSessionRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_cli_login_sessions")
     .select("*")
     .eq("oauth_state_hash", stateHash)
@@ -73,7 +73,7 @@ export async function updateCliLoginSession(
   sessionId: string,
   patch: Partial<CliLoginSessionRow>,
 ): Promise<CliLoginSessionRow> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_cli_login_sessions")
     .update(patch)
     .eq("session_id", sessionId)
@@ -88,7 +88,7 @@ export async function upsertUserByGoogle(input: {
   email: string;
   googleSub: string;
 }): Promise<UserRow> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_users")
     .upsert(
       {
@@ -105,7 +105,7 @@ export async function upsertUserByGoogle(input: {
 }
 
 export async function getUserById(userId: string): Promise<UserRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_users")
     .select("*")
     .eq("id", userId)
@@ -129,7 +129,7 @@ export async function upsertGoogleOAuthAccount(input: {
     throw new Error("Google refresh token is missing");
   }
 
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_oauth_accounts")
     .upsert(
       {
@@ -151,7 +151,7 @@ export async function upsertGoogleOAuthAccount(input: {
 export async function getGoogleOAuthAccountByUserId(
   userId: string,
 ): Promise<OAuthAccountRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_oauth_accounts")
     .select("*")
     .eq("user_id", userId)
@@ -168,7 +168,7 @@ export async function createAppTokenRecord(input: {
   refreshTokenHash: string;
   refreshExpiresAt: string;
 }): Promise<AppTokenRow> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_app_tokens")
     .insert({
       user_id: input.userId,
@@ -186,7 +186,7 @@ export async function createAppTokenRecord(input: {
 export async function getAppTokenByRefreshHash(
   refreshTokenHash: string,
 ): Promise<AppTokenRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("advncd_app_tokens")
     .select("*")
     .eq("refresh_token_hash", refreshTokenHash)
@@ -197,7 +197,7 @@ export async function getAppTokenByRefreshHash(
 }
 
 export async function markAppTokenUsed(refreshTokenHash: string): Promise<void> {
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from("advncd_app_tokens")
     .update({ last_used_at: new Date().toISOString() })
     .eq("refresh_token_hash", refreshTokenHash);
@@ -206,7 +206,7 @@ export async function markAppTokenUsed(refreshTokenHash: string): Promise<void> 
 }
 
 export async function revokeAppToken(refreshTokenHash: string): Promise<void> {
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from("advncd_app_tokens")
     .update({ revoked_at: new Date().toISOString() })
     .eq("refresh_token_hash", refreshTokenHash)
@@ -216,7 +216,7 @@ export async function revokeAppToken(refreshTokenHash: string): Promise<void> {
 }
 
 export async function revokeAllUserAppTokens(userId: string): Promise<void> {
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from("advncd_app_tokens")
     .update({ revoked_at: new Date().toISOString() })
     .eq("user_id", userId)
