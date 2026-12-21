@@ -39,3 +39,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Next Observer activation
+
+Observer installations use `POST /v1/registrations` on this website to request their free activation key.
+The website sends the signed key through the existing Resend integration and stores the installation ID,
+recipient and issuance time in this project's Supabase database. The email recipient is the owner email
+supplied by the requesting Observer instance.
+
+Apply the Observer licenses migration in `supabase/migrations` to the website's Supabase database.
+Set `OBSERVER_LICENSE_ISSUER_URL` to the production HTTPS origin with no trailing slash. This must be
+the same origin configured in Observer. Use a Resend-verified `MAIL_FROM` or `OBSERVER_LICENSE_FROM`.
+
+Create a dedicated signing key and keep it outside the repository:
+
+```bash
+umask 077
+openssl genpkey -algorithm Ed25519 -out observer-license-private.pem
+openssl pkey -in observer-license-private.pem -pubout -out observer-license-public.pem
+```
+
+Set `OBSERVER_LICENSE_SIGNING_KEY_B64` in the website's server-side Vercel environment to the base64
+encoding of the private PEM. Install only the public PEM on the Observer instance and configure
+its `OBSERVE_REGISTRATION_URL` and `OBSERVE_REGISTRATION_PUBLIC_KEY_FILE`. Keep the same signing key
+and origin across deploys so existing activations continue to verify.
