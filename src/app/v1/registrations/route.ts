@@ -1,7 +1,7 @@
 import { importPKCS8, SignJWT } from "jose";
 import { sendEmail } from "@/lib/mail";
 import { observerActivationEmail } from "@/lib/observer-activation-email";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
       throw new Error("Invalid Observer license issuer origin.");
     }
     const privateKey = await importPKCS8(Buffer.from(pemBase64, "base64").toString("utf8"), "EdDSA");
-    const { data: registration, error } = await supabaseAdmin.rpc("reserve_observer_license", {
+    const { data: registration, error } = await getSupabaseAdmin().rpc("reserve_observer_license", {
       installation: id,
       recipient: email,
     }).single<{ status: number; issued_at: string | null; delivery_id: string | null }>();

@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getRequestIp, getRequestUserAgent } from "./request";
 
 type AuditInput = {
@@ -14,7 +14,7 @@ export async function logAuditEvent(input: AuditInput): Promise<void> {
   const actorIp = input.request ? getRequestIp(input.request) : null;
   const actorUserAgent = input.request ? getRequestUserAgent(input.request) : null;
 
-  await supabaseAdmin.from("advncd_audit_events").insert({
+  await getSupabaseAdmin().from("advncd_audit_events").insert({
     event_type: input.eventType,
     user_id: input.userId || null,
     session_id: input.sessionId || null,
