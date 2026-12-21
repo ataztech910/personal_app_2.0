@@ -44,7 +44,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Observer installations use `POST /v1/registrations` on this website to request their free activation key.
 The website sends the signed key through the existing Resend integration and stores the installation ID,
-recipient and issuance time in this project's Supabase database. The email recipient is the owner email
+recipient and issuance time in this project's Supabase database.
+The email includes the key in both HTML and plain text. **Copy activation key** opens
+`/observer/copy-key` on the same HTTPS origin. The browser reads the key from the URL fragment,
+clears it from the address bar and offers **Copy key**. The page has no external assets
+or network requests. Keep Resend click tracking off for the sending domain.
+ The email recipient is the owner email
 supplied by the requesting Observer instance.
 
 Apply the Observer licenses migration in `supabase/migrations` to the website's Supabase database.

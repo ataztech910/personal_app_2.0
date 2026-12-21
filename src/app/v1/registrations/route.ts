@@ -1,5 +1,6 @@
 import { importPKCS8, SignJWT } from "jose";
 import { sendEmail } from "@/lib/mail";
+import { observerActivationEmail } from "@/lib/observer-activation-email";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -103,8 +104,7 @@ export async function POST(request: Request) {
       await sendEmail({
         from,
         to: email,
-        subject: "Your free Next Observer activation key",
-        text: `Your free activation key\n\n${key}\n\nOpen Observer, paste this key into Activation, then select Activate.\n`,
+        ...observerActivationEmail(origin, key),
       }, `observer-license/${registration.delivery_id}`);
     } catch {
       console.error("Observer license delivery failed");

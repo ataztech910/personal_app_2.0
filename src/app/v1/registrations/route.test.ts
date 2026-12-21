@@ -55,6 +55,14 @@ it("emails an activation key compatible with Observer and keeps the key out of t
   expect(message.from).toBe("observer@example.test");
   expect(idempotencyKey).toBe(`observer-license/${deliveryId}`);
   const key = message.text.split("\n\n")[1];
+  const href = message.html.match(/<a href="([^"]+)"/)?.[1];
+  expect(href).toBeTruthy();
+  const copyUrl = new URL(href!);
+  expect(copyUrl.origin).toBe(origin);
+  expect(copyUrl.pathname).toBe("/observer/copy-key");
+  expect(copyUrl.search).toBe("");
+  expect(new URLSearchParams(copyUrl.hash.slice(1)).get("key")).toBe(key);
+  expect(message.html).toContain(key);
   const { payload } = await jwtVerify(key, publicKey, {
     issuer: origin,
     audience: "next-observer-registration",
